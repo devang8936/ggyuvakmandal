@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Yuvak App</title>
 <meta name="claude:search" content="A mobile youth group register in English and Gujarati. Keep a Yuvak list with full profiles, plan projects and events in list or calendar view, and mark attendance, with member sign-in. Cream background with porthole-shaped avatars.">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=Kalam:wght@700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
@@ -52,6 +52,8 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:4px;f
 .note{padding:12px 0;border-bottom:1px solid #8884}.nh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}.nh small,.made{color:var(--mut)}.nh details{margin-left:auto;text-align:right}.nh summary{list-style:none;cursor:pointer;padding:0 6px}.nh summary::-webkit-details-marker{display:none}
 .av2{width:28px;height:28px;border-radius:50%;background:var(--btn);color:var(--on);display:grid;place-items:center;font-size:13px;font-weight:700}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.checks label{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--ink)}.checks input{width:18px;height:18px;margin:0;accent-color:var(--or)}
+html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 </style></head><body>
 <main id="m"></main><div id="f"></div><nav id="n"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -129,8 +131,8 @@ const sheet=XLSX.utils.aoa_to_sheet([cs.map(c=>colName(c,l)),...rows.map(y=>cs.m
 XLSX.utils.book_append_sheet(book,sheet,l=='en'?'English':'ગુજરાતી')});
 XLSX.writeFile(book,'yuvak-list.xlsx')}
 function exportView(){const cols=[...XC,...D.b.map(k=>'n:'+k)];
-return `<div class="bar">${back('y')}</div><h1>${t('xl')}</h1><h3>${t('lng')}</h3><div class="checks">${check('xl','en','English',lang=='en')}${check('xl','gu','ગુજરાતી',lang=='gu')}</div><h3>${t('cols')}</h3><div class="checks">${cols.map((c,i)=>check('xc',c,esc(colName(c,lang)),i<4)).join('')}</div><label>${t('sort')}<select id="xs">${cols.map(c=>`<option value="${esc(c)}">${esc(colName(c,lang))}</option>`).join('')}</select></label><select id="xd" aria-label="${t('sort')}"><option value="1">${t('asc')}</option><option value="-1">${t('desc')}</option></select><p><button data-a="dl">${t('dl')}</button></p>`}
-const setView=()=>`<h1>${t('set')}</h1><h3>${t('badges')}</h3>${D.b.map(k=>`<div class="sib" style="display:flex;justify-content:space-between;align-items:center">${badge(k)}<button class="alt" data-a="delbadge" data-id="${esc(k)}">${t('del')}</button></div>`).join('')}<label>${t('addb')}<input id="bn" maxlength="30"></label><button data-a="addbadge">${t('addb')}</button>`;
+return `<div class="bar">${back('set')}</div><h1>${t('xl')}</h1><h3>${t('lng')}</h3><div class="checks">${check('xl','en','English',lang=='en')}${check('xl','gu','ગુજરાતી',lang=='gu')}</div><h3>${t('cols')}</h3><div class="checks">${cols.map((c,i)=>check('xc',c,esc(colName(c,lang)),i<4)).join('')}</div><label>${t('sort')}<select id="xs">${cols.map(c=>`<option value="${esc(c)}">${esc(colName(c,lang))}</option>`).join('')}</select></label><select id="xd" aria-label="${t('sort')}"><option value="1">${t('asc')}</option><option value="-1">${t('desc')}</option></select><p><button data-a="dl">${t('dl')}</button></p>`}
+const setView=()=>`<h1>${t('set')}</h1><p><button class="alt" data-a="export">${t('xl')}</button></p><h3>${t('badges')}</h3>${D.b.map(k=>`<div class="sib" style="display:flex;justify-content:space-between;align-items:center">${badge(k)}<button class="alt" data-a="delbadge" data-id="${esc(k)}">${t('del')}</button></div>`).join('')}<label>${t('addb')}<input id="bn" maxlength="30"></label><button data-a="addbadge">${t('addb')}</button>`;
 function loginView(){return `<div class="hand">${t('tag')}</div><h1>${t('login')}</h1>${art()}<form id="login"><label>${t('email')}<input name="email" type="email" autocomplete="username" required></label><label>${t('pass')}<input name="password" type="password" autocomplete="current-password" required></label><p><button style="width:100%" ${loading||!db?'disabled':''}>${t(loading?'wait':'login')}</button></p></form>${db?'':`<p>${t('setup')}</p>`}<p role="alert">${esc(err)}</p>`}
 function go(o){v=o;err='';draw();scrollTo(0,0)}
 const proj=()=>D.p.find(x=>x.id==v.p),yv=()=>D.y.find(x=>x.id==v.id);
@@ -138,7 +140,8 @@ const row=(act,id,av,title,sub,end='')=>`<button class="row" data-a="${act}" dat
 const inp=(k,o,type='text')=>`<label>${t(k)}<input name="${k}" type="${type}" value="${esc(o[k])}"></label>`;
 const area=(k,o)=>`<label>${t(k)}<textarea name="${k}" rows="3">${esc(o[k])}</textarea></label>`;
 const iconBtn=(a,n,label,cls='alt')=>`<button class="ib ${cls}" data-a="${a}" aria-label="${label}" title="${label}">${icon(n)}</button>`,back=s=>iconBtn(s,'back',t('back'));
-function list(q=''){return D.y.filter(y=>[y.sur,y.name,y.fa,...Object.values(y.tr?.en||{}),...Object.values(y.tr?.gu||{})].join(' ').toLowerCase().includes(q.toLowerCase())).map(y=>`<div class="line">${row('person',y.id,ini(y),full(y),esc(y.what||'')+(y.dob?', '+t('age')+' '+age(y.dob):''))}${call(y)}</div>`).join('')||`<p>${t('none')}</p>`}
+const match=q=>y=>[y.sur,y.name,y.fa,...Object.values(y.tr?.en||{}),...Object.values(y.tr?.gu||{})].join(' ').toLowerCase().includes((q||'').trim().toLowerCase());
+function list(q=''){return D.y.filter(match(q)).map(y=>`<div class="line">${row('person',y.id,ini(y),full(y),esc(y.what||'')+(y.dob?', '+t('age')+' '+age(y.dob):''))}${call(y)}</div>`).join('')||`<p>${t('none')}</p>`}
 const call=y=>y.ph?`<a class="call" href="tel:${esc(y.ph.replace(/[^\d+]/g,''))}" aria-label="${t('call')} ${full(y)}">${icon('call')}</a>`:'';
 const sel=(a,c)=>`<select>${a.map(k=>`<option value="${k}" ${k==c?'selected':''}>${t(k)}</option>`).join('')}</select>`;
 const sibForm=o=>`<h3>${t('sib')}</h3>${(o.sibs||[]).map((x,i)=>`<div class="sib"><input value="${esc(x.n)}" placeholder="${t('name')}" aria-label="${t('name')}"><div>${sel(['el','yo'],x.e)}${sel(['br','si'],x.g)}<button class="alt" data-a="rmsib" data-id="${i}" aria-label="${t('rm')}">✕</button></div></div>`).join('')}<p><button class="alt" data-a="addsib">${t('addsib')}</button></p>`;
@@ -165,12 +168,13 @@ todo.forEach((y,i)=>{if(out[i]?.en&&out[i]?.gu&&key(y)==keys[i]){y.tr={en:out[i]
 catch(e){trMsg=t('nt')}
 keys.forEach(k=>pending.delete(k));
 if(v.s=='form')showTr();else if(v.s=='y'){$('#l').innerHTML=list($('#q').value)}else if(v.s=='person'||v.s=='event')draw()}
+const attList=(e,q)=>D.y.filter(match(q)).map(y=>row('mark',y.id,ini(y),full(y),e.a[y.id]===undefined?'':t(e.a[y.id]?'pr':'ab'),`<b class="tick ${e.a[y.id]?'p':''}">${e.a[y.id]===undefined?'':e.a[y.id]?'✓':'✕'}</b>`)).join('')||`<p>${t('none')}</p>`;
 const evs=p=>[...p.ev].sort((a,b)=>b.date.localeCompare(a.date));
 function draw(){
 if(!authed){$('#m').innerHTML=`<header><b style="color:var(--or)">❚❚ <span style="color:var(--ink)">Yuvak</span></b><button class="alt" data-a="lang">${lang=='en'?'ગુજરાતી':'English'}</button></header>`+loginView();$('#f').innerHTML=$('#n').innerHTML='';return}
 let h=`<header><b style="color:var(--or)">❚❚ <span style="color:var(--ink)">Yuvak</span></b><span><button class="alt" data-a="lang">${lang=='en'?'ગુજરાતી':'English'}</button> <button class="alt" data-a="out">${t('out')}</button></span></header>`,fab='';
 const s=v.s;
-if(s=='y'){h+=`<div class="hand">${t('tag')}</div><h1>${t('y')}</h1>${art()}<input id="q" placeholder="${t('search')}" aria-label="${t('search')}"><div class="bar"><button class="alt" data-a="export">${t('xl')}</button></div><div id="l">${list()}</div>`;fab='add'}
+if(s=='y'){h+=`<div class="hand">${t('tag')}</div><h1>${t('y')}</h1>${art()}<input id="q" placeholder="${t('search')}" aria-label="${t('search')}"><div id="l">${list()}</div>`;fab='add'}
 if(s=='person'){const y=yv(),addr=y.map&&/^https?:\/\//.test(y.map)?y.map:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(L(y,'addr'));
 const tl=D.p.flatMap(p=>p.ev.filter(e=>y.id in e.a).map(e=>({...e,pn:p.name}))).sort((a,b)=>b.date.localeCompare(a.date));
 h+=`<div class="bar top">${back('y')}${iconBtn('edit','edit',t('edit'))}${iconBtn('del','del',t('del'))}</div><div class="win big">${ini(y)}</div><h1>${full(y)}</h1>${y.ph?`<div class="bar">${call(y)}</div>`:''}<div class="tabs">${['info','tl','notes'].map(k=>`<button class="${(v.tab||'info')==k?'on':''}" data-a="tab" data-id="${k}">${t(k=='notes'?'s5':k)}${k=='notes'?` <span class="count">${y.notes?.length||0}</span>`:''}</button>`).join('')}</div>${v.tab=='notes'?noteView(y):v.tab!='tl'?`<dl>${['sur','name','fa','ph','dob','age','addr','st','what','job','co','sal','sib','occ'].map(k=>`<div><dt>${t(k)}</dt><dd>${k=='dob'?fmt(y.dob):k=='age'?age(y.dob):k=='st'?(y.st?t(y.st):'-'):k=='sib'?sibText(y):esc((TK.includes(k)?L(y,k):y[k])||'-')}</dd></div>`).join('')}</dl>${y.addr||y.map?`<p><a class="btn" target="_blank" rel="noopener" href="${esc(addr)}">${t('open')}</a></p>`:''}`:`<h3>${t('att')}</h3><div class="tl">${tl.map(e=>`<p class="${e.a[y.id]?'y':''}">${fmt(e.date)}, ${t(e.a[y.id]?'pr':'ab')}<br><small>${esc(e.pn)}: ${esc(e.name)}</small></p>`).join('')||t('noatt')}</div>`}`}
@@ -186,17 +190,21 @@ let shown=evs(p);
 if(v.view=='cal'){const [Y,M]=(v.m||new Date().toLocaleDateString('en-CA').slice(0,7)).split('-').map(Number),first=new Date(Y,M-1,1),pre=`${Y}-${String(M).padStart(2,'0')}`;
 h+=`<div class="bar"><button class="alt" data-a="mon" data-id="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString(lang+'-IN',{month:'long',year:'numeric'})}</b><button class="alt" data-a="mon" data-id="1" aria-label="Next month">›</button></div><div class="cal">${[...Array(7)].map((_,i)=>`<small>${new Date(2026,10,1+i).toLocaleDateString(lang+'-IN',{weekday:'narrow'})}</small>`).join('')}${'<i></i>'.repeat(first.getDay())}${[...Array(new Date(Y,M,0).getDate())].map((_,i)=>{const d=pre+'-'+String(i+1).padStart(2,'0');return`<button data-a="day" data-id="${d}" class="${p.ev.some(e=>e.date==d)?'has':''}">${i+1}</button>`}).join('')}</div>`;shown=shown.filter(e=>e.date.startsWith(pre))}
 h+=shown.map(e=>row('event',e.id,+e.date.slice(8),esc(e.name),fmt(e.date),Object.values(e.a).filter(Boolean).length+' '+t('pr'))).join('')||`<p>${t('none')}</p>`}
-if(s=='event'){const e=proj().ev.find(x=>x.id==v.e);h+=`<div class="bar">${back('toproj')}</div><h1>${esc(e.name)}</h1><p>${fmt(e.date)}. ${t('mark')}.</p>`+D.y.map(y=>row('mark',y.id,ini(y),full(y),e.a[y.id]===undefined?'':t(e.a[y.id]?'pr':'ab'),`<b class="tick ${e.a[y.id]?'p':''}">${e.a[y.id]===undefined?'':e.a[y.id]?'✓':'✕'}</b>`)).join('')}
+if(s=='event'){const e=proj().ev.find(x=>x.id==v.e);h+=`<div class="bar">${back('toproj')}</div><h1>${esc(e.name)}</h1><p>${fmt(e.date)}. ${t('mark')}.</p>`+`<input id="aq" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(v.q)}"><div id="al">${attList(e,v.q)}</div>`}
 $('#m').innerHTML=h+`<p role="alert">${err}</p>`;
 $('#f').innerHTML=fab?`<button class="fab" data-a="${fab}" aria-label="+">${icon('add')}</button>`:'';
-$('#n').innerHTML=['y','p','set'].map(k=>`<button class="${(k=='set'?['set']:k=='y'?['y','person','form','export']:['p','newp','proj','newe','event']).includes(s)?'on':''}" data-a="${k}">${icon(k)}${t(k)}</button>`).join('');
+$('#n').innerHTML=['y','p','set'].map(k=>`<button class="${(k=='set'?['set','export']:k=='y'?['y','person','form']:['p','newp','proj','newe','event']).includes(s)?'on':''}" data-a="${k}">${icon(k)}${t(k)}</button>`).join('');
 }
 const read=o=>{document.querySelectorAll('#m [name]').forEach(i=>{if(i.type!='radio'||i.checked)o[i.name]=i.value.trim()});if($('[data-a=addsib]')){o.sibs=[...document.querySelectorAll('.sib')].map(r=>{const [e,g]=r.querySelectorAll('select');return{n:r.querySelector('input').value.trim(),e:e.value,g:g.value}});delete o.sib}};
 document.addEventListener('change',e=>{if(e.target.id=='ph'&&e.target.files[0]){const o=v.o;read(o);addPhoto(e.target.files[0],o).then(()=>{if(v.o===o)draw()}).catch(()=>{err=lang=='en'?'Could not read that photo. Try a JPG or PNG.':'ફોટો વાંચી શકાયો નહીં. JPG અથવા PNG અજમાવો.';draw()});return}if(v.s=='form'&&TK.includes(e.target.name)){read(v.o);if(v.o.name)fill([v.o])}});
 document.addEventListener('input',e=>{const d=e.target.dataset.tr;if(d){const [l,k]=d.split('.');v.o.tr[l][k]=e.target.value}
-if(e.target.id=='q')$('#l').innerHTML=list(e.target.value)});
+if(e.target.id=='q')$('#l').innerHTML=list(e.target.value);
+if(e.target.id=='aq'){v.q=e.target.value;$('#al').innerHTML=attList(proj().ev.find(x=>x.id==v.e),v.q)}});
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tools'))e.preventDefault()});
 document.addEventListener('paste',e=>{if(e.target.closest?.('#ed')){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
 const fail=e=>{const p=$('#m [role=alert]');if(p)p.textContent=t('err')+' '+e.message};
 document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!='login'||!db||loading)return;
 const f=new FormData(e.target),email=f.get('email'),password=f.get('password');loading=true;err='';draw();
