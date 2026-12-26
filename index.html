@@ -54,6 +54,9 @@ nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:4px;f
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.checks label{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--ink)}.checks input{width:18px;height:18px;margin:0;accent-color:var(--or)}
 html,body{overscroll-behavior:none;touch-action:pan-x pan-y}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+.cx{display:block;position:relative}.cx input,.cx textarea,.cx .rich{padding-right:38px}
+.cl{position:absolute;right:4px;top:6px;width:32px;height:32px;padding:0;background:none;color:var(--mut);font-size:14px}.composer .cl{right:-6px;top:-6px}
+.cx :placeholder-shown+.cl,.cx .rich:empty+.cl{display:none}
 </style></head><body>
 <main id="m"></main><div id="f"></div><nav id="n"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -62,11 +65,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 // Paste from Supabase > Project Settings > API. Use the anon / publishable key, never service_role.
 const SUPABASE_URL='https://lxbltoooxpqmliplispd.supabase.co';
 const SUPABASE_KEY='sb_publishable_DJfa-qCWY8iZu9-0aNXGYA_e6CJzQYz';
-const W={en:{y:'Yuvak list',p:'Projects',tag:'Your mandal, on board',search:'Search name or surname',sur:'Surname',name:'Name',fa:'Father’s name',dob:'Date of birth',addr:'Address',map:'Google Maps link (optional)',open:'Open in Google Maps',st:'Study status',ing:'Studying',done:'Completed',what:'What study',job:'Job',sal:'Salary (monthly ₹)',sib:'Siblings',occ:'Father’s occupation',gun:'Qualities',prob:'Problems',addn:'Add note',set:'Settings',badges:'Badges',addb:'Add badge',xl:'Export to Excel',lng:'Language',cols:'Columns',sort:'Sort by',asc:'A to Z / low to high',desc:'Z to A / high to low',dl:'Download Excel',pick:'Choose at least one language and one column.',ph2:'Add a note',made:'Profile added',gen:'General',newb:'New badge (optional)',nonote:'No notes yet.',age:'Age',att:'Attendance timeline',s1:'Personal',s2:'Address',s3:'Study and work',s4:'Family',s5:'Notes',next:'Next',back:'Back',save:'Save',edit:'Edit',del:'Delete',sure:'Tap again to delete',none:'Nothing here yet. Tap + to add.',noatt:'No attendance marked yet.',pn:'Project name',ev:'Event name',date:'Date',list:'List',cal:'Calendar',pr:'Present',ab:'Absent',mark:'Tap a name to mark attendance',req:'Please fill in the name.',auto:'Auto translation (you can correct it)',busy:'Translating…',nt:'Auto translation is not available right now.',ph:'Mobile number',co:'Company name',call:'Call',info:'Details',tl:'Timeline',el:'Elder',yo:'Younger',br:'Brother',si:'Sister',addsib:'+ Add brother or sister',rm:'Remove',err:'Something went wrong.',login:'Sign in',email:'Email',pass:'Password',out:'Sign out',wait:'Please wait…',nomem:'This account has not been added to the app. Ask your admin.',setup:'Add your Supabase URL and key at the top of the script in this file.'},
-gu:{y:'યુવક યાદી',p:'પ્રોજેક્ટ',tag:'આપણું મંડળ, સાથે',search:'નામ અથવા અટક શોધો',sur:'અટક',name:'નામ',fa:'પિતાનું નામ',dob:'જન્મ તારીખ',addr:'સરનામું',map:'Google Maps લિંક (વૈકલ્પિક)',open:'Google Maps માં ખોલો',st:'અભ્યાસની સ્થિતિ',ing:'ચાલુ છે',done:'પૂર્ણ',what:'કયો અભ્યાસ',job:'નોકરી',sal:'પગાર (માસિક ₹)',sib:'ભાઈ-બહેન',occ:'પિતાનો વ્યવસાય',gun:'ગુણ',prob:'સમસ્યાઓ',addn:'નોંધ ઉમેરો',set:'સેટિંગ્સ',badges:'બેજ',addb:'બેજ ઉમેરો',xl:'Excel માં નિકાસ',lng:'ભાષા',cols:'કૉલમ',sort:'આ પ્રમાણે ગોઠવો',asc:'ચડતા ક્રમે',desc:'ઊતરતા ક્રમે',dl:'Excel ડાઉનલોડ કરો',pick:'ઓછામાં ઓછી એક ભાષા અને એક કૉલમ પસંદ કરો.',ph2:'નોંધ લખો',made:'પ્રોફાઇલ ઉમેરાઈ',gen:'સામાન્ય',newb:'નવો બેજ (વૈકલ્પિક)',nonote:'હજી કોઈ નોંધ નથી.',age:'ઉંમર',att:'હાજરીની સમયરેખા',s1:'વ્યક્તિગત',s2:'સરનામું',s3:'અભ્યાસ અને કામ',s4:'પરિવાર',s5:'નોંધ',next:'આગળ',back:'પાછા',save:'સાચવો',edit:'ફેરફાર',del:'કાઢી નાખો',sure:'કાઢવા ફરી દબાવો',none:'હજી કંઈ નથી. ઉમેરવા + દબાવો.',noatt:'હજી હાજરી નોંધાઈ નથી.',pn:'પ્રોજેક્ટનું નામ',ev:'કાર્યક્રમનું નામ',date:'તારીખ',list:'યાદી',cal:'કેલેન્ડર',pr:'હાજર',ab:'ગેરહાજર',mark:'હાજરી પૂરવા નામ પર દબાવો',req:'કૃપા કરી નામ લખો.',auto:'આપમેળે અનુવાદ (સુધારી શકો છો)',busy:'અનુવાદ થાય છે…',nt:'હમણાં આપમેળે અનુવાદ ઉપલબ્ધ નથી.',ph:'મોબાઇલ નંબર',co:'કંપનીનું નામ',call:'કૉલ કરો',info:'વિગતો',tl:'સમયરેખા',el:'મોટા',yo:'નાના',br:'ભાઈ',si:'બહેન',addsib:'+ ભાઈ કે બહેન ઉમેરો',rm:'દૂર કરો',err:'કંઈક ખોટું થયું.',login:'સાઇન ઇન',email:'ઇમેઇલ',pass:'પાસવર્ડ',out:'સાઇન આઉટ',wait:'રાહ જુઓ…',nomem:'આ એકાઉન્ટ ઍપમાં ઉમેરાયું નથી. એડમિનને પૂછો.',setup:'આ ફાઇલમાં સ્ક્રિપ્ટની ઉપર Supabase URL અને key ઉમેરો.'}};
+const W={en:{y:'Yuvak list',p:'Projects',tag:'Your mandal, on board',search:'Search name or surname',sur:'Surname',name:'Name',fa:'Father’s name',dob:'Date of birth',addr:'Address',map:'Google Maps link (optional)',open:'Open in Google Maps',st:'Study status',ing:'Studying',done:'Completed',what:'What study',job:'Job',sal:'Salary (monthly ₹)',sib:'Siblings',occ:'Father’s occupation',gun:'Qualities',prob:'Problems',addn:'Add note',conv:'Convert English data to Gujarati',nconv:'Converted',set:'Settings',badges:'Badges',addb:'Add badge',xl:'Export to Excel',lng:'Language',cols:'Columns',sort:'Sort by',asc:'A to Z / low to high',desc:'Z to A / high to low',dl:'Download Excel',pick:'Choose at least one language and one column.',ph2:'Add a note',made:'Profile added',gen:'General',newb:'New badge (optional)',nonote:'No notes yet.',age:'Age',att:'Attendance timeline',s1:'Personal',s2:'Address',s3:'Study and work',s4:'Family',s5:'Notes',next:'Next',back:'Back',save:'Save',edit:'Edit',del:'Delete',sure:'Tap again to delete',none:'Nothing here yet. Tap + to add.',noatt:'No attendance marked yet.',pn:'Project name',ev:'Event name',date:'Date',list:'List',cal:'Calendar',pr:'Present',ab:'Absent',mark:'Tap a name to mark attendance',req:'Please fill in the name.',auto:'Auto translation (you can correct it)',busy:'Translating…',nt:'Auto translation is not available right now.',ph:'Mobile number',co:'Company name',call:'Call',info:'Details',tl:'Timeline',el:'Elder',yo:'Younger',br:'Brother',si:'Sister',addsib:'+ Add brother or sister',rm:'Remove',err:'Something went wrong.',login:'Sign in',email:'Email',pass:'Password',out:'Sign out',wait:'Please wait…',nomem:'This account has not been added to the app. Ask your admin.',setup:'Add your Supabase URL and key at the top of the script in this file.'},
+gu:{y:'યુવક યાદી',p:'પ્રોજેક્ટ',tag:'આપણું મંડળ, સાથે',search:'નામ અથવા અટક શોધો',sur:'અટક',name:'નામ',fa:'પિતાનું નામ',dob:'જન્મ તારીખ',addr:'સરનામું',map:'Google Maps લિંક (વૈકલ્પિક)',open:'Google Maps માં ખોલો',st:'અભ્યાસની સ્થિતિ',ing:'ચાલુ છે',done:'પૂર્ણ',what:'કયો અભ્યાસ',job:'નોકરી',sal:'પગાર (માસિક ₹)',sib:'ભાઈ-બહેન',occ:'પિતાનો વ્યવસાય',gun:'ગુણ',prob:'સમસ્યાઓ',addn:'નોંધ ઉમેરો',conv:'અંગ્રેજી માહિતી ગુજરાતીમાં ફેરવો',nconv:'ફેરવાયા',set:'સેટિંગ્સ',badges:'બેજ',addb:'બેજ ઉમેરો',xl:'Excel માં નિકાસ',lng:'ભાષા',cols:'કૉલમ',sort:'આ પ્રમાણે ગોઠવો',asc:'ચડતા ક્રમે',desc:'ઊતરતા ક્રમે',dl:'Excel ડાઉનલોડ કરો',pick:'ઓછામાં ઓછી એક ભાષા અને એક કૉલમ પસંદ કરો.',ph2:'નોંધ લખો',made:'પ્રોફાઇલ ઉમેરાઈ',gen:'સામાન્ય',newb:'નવો બેજ (વૈકલ્પિક)',nonote:'હજી કોઈ નોંધ નથી.',age:'ઉંમર',att:'હાજરીની સમયરેખા',s1:'વ્યક્તિગત',s2:'સરનામું',s3:'અભ્યાસ અને કામ',s4:'પરિવાર',s5:'નોંધ',next:'આગળ',back:'પાછા',save:'સાચવો',edit:'ફેરફાર',del:'કાઢી નાખો',sure:'કાઢવા ફરી દબાવો',none:'હજી કંઈ નથી. ઉમેરવા + દબાવો.',noatt:'હજી હાજરી નોંધાઈ નથી.',pn:'પ્રોજેક્ટનું નામ',ev:'કાર્યક્રમનું નામ',date:'તારીખ',list:'યાદી',cal:'કેલેન્ડર',pr:'હાજર',ab:'ગેરહાજર',mark:'હાજરી પૂરવા નામ પર દબાવો',req:'કૃપા કરી નામ લખો.',auto:'આપમેળે અનુવાદ (સુધારી શકો છો)',busy:'અનુવાદ થાય છે…',nt:'હમણાં આપમેળે અનુવાદ ઉપલબ્ધ નથી.',ph:'મોબાઇલ નંબર',co:'કંપનીનું નામ',call:'કૉલ કરો',info:'વિગતો',tl:'સમયરેખા',el:'મોટા',yo:'નાના',br:'ભાઈ',si:'બહેન',addsib:'+ ભાઈ કે બહેન ઉમેરો',rm:'દૂર કરો',err:'કંઈક ખોટું થયું.',login:'સાઇન ઇન',email:'ઇમેઇલ',pass:'પાસવર્ડ',out:'સાઇન આઉટ',wait:'રાહ જુઓ…',nomem:'આ એકાઉન્ટ ઍપમાં ઉમેરાયું નથી. એડમિનને પૂછો.',setup:'આ ફાઇલમાં સ્ક્રિપ્ટની ઉપર Supabase URL અને key ઉમેરો.'}};
 let D={y:[],p:[],b:[]},lang='en',v={s:'y'},err='',authed=false,loading=false,busy=false;
 try{lang=localStorage.ykl||lang}catch(e){}
-const $=s=>document.querySelector(s),t=k=>W[lang][k],esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),L=(y,k)=>y.tr?.[lang]?.[k]||y[k]||'',full=y=>esc(['sur','name','fa'].map(k=>L(y,k)).filter(Boolean).join(' ')),ini=y=>avatar(y),fmt=d=>d?new Date(d+'T00:00').toLocaleDateString(lang+'-IN',{day:'numeric',month:'short',year:'numeric'}):'',age=d=>d?Math.floor((Date.now()-new Date(d))/31557600000):'';
+const $=s=>document.querySelector(s),t=k=>W[lang][k],esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),L=(y,k)=>y.tr?.gu?.[k]||y[k]||'',full=y=>esc(['sur','name','fa'].map(k=>L(y,k)).filter(Boolean).join(' ')),ini=y=>avatar(y),fmt=d=>d?new Date(d+'T00:00').toLocaleDateString(lang+'-IN',{day:'numeric',month:'short',year:'numeric'}):'',age=d=>d?Math.floor((Date.now()-new Date(d))/31557600000):'';
 const db=window.supabase&&!SUPABASE_URL.includes('YOUR-')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const q=async p=>{const {data,error}=await p;if(error)throw error;return data};
 // Supabase returns at most 1000 rows at a time, so read in pages
@@ -75,7 +78,7 @@ const F=[['sur','surname'],['name','name'],['fa','father_name'],['addr','address
 const C={ph:'mobile',dob:'dob',map:'map_url',what:'study',job:'job',co:'company_name',sal:'monthly_salary',occ:'father_occupation'};
 const script=x=>/[\u0A80-\u0AFF]/.test(x)?'gu':'en',other=l=>l=='en'?'gu':'en';
 function fromRow(r){const y={id:r.id,path:r.photo_path,created:r.created_at,st:r.study_status=='completed'?'done':'ing',tr:{en:{},gu:{}},orig:{tr:{en:{},gu:{}}}};
-F.forEach(([k,c])=>{['en','gu'].forEach(l=>y.tr[l][k]=y.orig.tr[l][k]=r[c+'_'+l]||'');y[k]=y.orig[k]=r[c+'_en']||r[c+'_gu']||''});
+F.forEach(([k,c])=>{['en','gu'].forEach(l=>y.tr[l][k]=y.orig.tr[l][k]=r[c+'_'+l]||'');y[k]=y.orig[k]=r[c+'_gu']||r[c+'_en']||''});
 for(const k in C)y[k]=r[C[k]]??'';y.src=key(y);return y}
 function toRow(o){const r={study_status:o.st=='done'?'completed':'studying',photo_path:o.path||null};
 F.forEach(([k,c])=>{const val=o[k]||'',l=script(val),x=other(l),w=o.tr?.[x]?.[k]||'';
@@ -89,9 +92,22 @@ if(paths.length){const urls=await q(db.storage.from('photos').createSignedUrls(p
 people.forEach(y=>y.notes=notes.filter(x=>x.yuvak_id==y.id));
 people.forEach(y=>y.sibs=sibs.filter(x=>x.yuvak_id==y.id).map(x=>({id:x.id,n:x.name||'',e:x.age_order=='elder'?'el':'yo',g:x.relation=='brother'?'br':'si'})));
 D={b:bs.map(x=>x.name),y:people,p:ps.map(p=>({id:p.id,name:p.name,ev:es.filter(e=>e.project_id==p.id).map(e=>({id:e.id,name:e.name,date:e.event_date,a:Object.fromEntries(at.filter(a=>a.event_id==e.id).map(a=>[a.yuvak_id,a.present?1:0]))}))}))}}
+// English to Gujarati by sound, using Google Input Tools (unofficial service)
+const words=new Map();
+async function word(w){const key=w.toLowerCase();
+if(!words.has(key)){const d=await(await fetch('https://inputtools.google.com/request?itc=gu-t-i0-und&num=1&ie=utf-8&oe=utf-8&text='+encodeURIComponent(key))).json();
+const out=d[0]=='SUCCESS'&&d[1]?.[0]?.[1]?.[0];if(!out)throw new Error('Gujarati conversion failed for '+w);words.set(key,out)}
+return words.get(key)}
+async function gujarati(text){const parts=text.split(/([A-Za-z]+)/);for(let i=1;i<parts.length;i+=2)parts[i]=await word(parts[i]);return parts.join('')}
+async function missingGu(row){const add={};for(const [,c] of F)if(row[c+'_en']&&!row[c+'_gu'])add[c+'_gu']=await gujarati(row[c+'_en']);return add}
+async function convertAll(){const out=$('#cv');let n=0;
+try{for(const y of D.y){const row={};F.forEach(([k,c])=>{row[c+'_en']=y.tr.en[k];row[c+'_gu']=y.tr.gu[k]});
+const add=await missingGu(row);if(Object.keys(add).length){await q(db.from('yuvaks').update(add).eq('id',y.id));out.textContent=t('nconv')+': '+(++n)}}}
+finally{await load()}
+out.textContent=t('nconv')+': '+n}
 async function saveYuvak(o){
 const isNew=!o.id,oldPath=o.path,oldSibs=(isNew?[]:D.y.find(y=>y.id==o.id)?.sibs||[]).map(x=>x.id).filter(Boolean);
-const row=toRow(o);
+const row=toRow(o);try{Object.assign(row,await missingGu(row))}catch(e){}
 o.id=(await q(isNew?db.from('yuvaks').insert(row).select('id').single():db.from('yuvaks').update(row).eq('id',o.id).select('id').single())).id;
 if(o.photo?.startsWith('data:')){const path=o.id+'/'+Date.now()+'.jpg',blob=await(await fetch(o.photo)).blob();
 await q(db.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'}));
@@ -132,7 +148,7 @@ XLSX.utils.book_append_sheet(book,sheet,l=='en'?'English':'ગુજરાતી
 XLSX.writeFile(book,'yuvak-list.xlsx')}
 function exportView(){const cols=[...XC,...D.b.map(k=>'n:'+k)];
 return `<div class="bar">${back('set')}</div><h1>${t('xl')}</h1><h3>${t('lng')}</h3><div class="checks">${check('xl','en','English',lang=='en')}${check('xl','gu','ગુજરાતી',lang=='gu')}</div><h3>${t('cols')}</h3><div class="checks">${cols.map((c,i)=>check('xc',c,esc(colName(c,lang)),i<4)).join('')}</div><label>${t('sort')}<select id="xs">${cols.map(c=>`<option value="${esc(c)}">${esc(colName(c,lang))}</option>`).join('')}</select></label><select id="xd" aria-label="${t('sort')}"><option value="1">${t('asc')}</option><option value="-1">${t('desc')}</option></select><p><button data-a="dl">${t('dl')}</button></p>`}
-const setView=()=>`<h1>${t('set')}</h1><p><button class="alt" data-a="export">${t('xl')}</button></p><h3>${t('badges')}</h3>${D.b.map(k=>`<div class="sib" style="display:flex;justify-content:space-between;align-items:center">${badge(k)}<button class="alt" data-a="delbadge" data-id="${esc(k)}">${t('del')}</button></div>`).join('')}<label>${t('addb')}<input id="bn" maxlength="30"></label><button data-a="addbadge">${t('addb')}</button>`;
+const setView=()=>`<h1>${t('set')}</h1><p><button class="alt" data-a="export">${t('xl')}</button></p><p><button class="alt" data-a="conv">${t('conv')}</button></p><p id="cv" role="status"></p><h3>${t('badges')}</h3>${D.b.map(k=>`<div class="sib" style="display:flex;justify-content:space-between;align-items:center">${badge(k)}<button class="alt" data-a="delbadge" data-id="${esc(k)}">${t('del')}</button></div>`).join('')}<label>${t('addb')}<input id="bn" maxlength="30"></label><button data-a="addbadge">${t('addb')}</button>`;
 function loginView(){return `<div class="hand">${t('tag')}</div><h1>${t('login')}</h1>${art()}<form id="login"><label>${t('email')}<input name="email" type="email" autocomplete="username" required></label><label>${t('pass')}<input name="password" type="password" autocomplete="current-password" required></label><p><button style="width:100%" ${loading||!db?'disabled':''}>${t(loading?'wait':'login')}</button></p></form>${db?'':`<p>${t('setup')}</p>`}<p role="alert">${esc(err)}</p>`}
 function go(o){v=o;err='';draw();scrollTo(0,0)}
 const proj=()=>D.p.find(x=>x.id==v.p),yv=()=>D.y.find(x=>x.id==v.id);
@@ -205,6 +221,17 @@ document.addEventListener('paste',e=>{if(e.target.closest?.('#ed')){e.preventDef
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
+// A clear (✕) button on every text box, including ones drawn later
+const BOXES='input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],input[type=url],input[type=number],textarea,#ed';
+function addClear(){document.querySelectorAll(BOXES).forEach(el=>{if(el.parentElement.classList.contains('cx'))return;
+if(el.id!='ed'&&!el.placeholder)el.placeholder=' ';
+const wrap=document.createElement('span'),x=document.createElement('button');wrap.className='cx';x.type='button';x.className='cl';x.textContent='✕';x.setAttribute('aria-label','Clear');
+el.replaceWith(wrap);wrap.append(el,x)})}
+new MutationObserver(addClear).observe($('#m'),{childList:true,subtree:true});
+document.addEventListener('mousedown',e=>{if(e.target.closest('.cl'))e.preventDefault()});
+document.addEventListener('click',e=>{const x=e.target.closest('.cl');if(!x)return;e.preventDefault();const el=x.previousElementSibling;
+if(el.id=='ed')el.innerHTML='';else el.value='';
+el.focus();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
 const fail=e=>{const p=$('#m [role=alert]');if(p)p.textContent=t('err')+' '+e.message};
 document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!='login'||!db||loading)return;
 const f=new FormData(e.target),email=f.get('email'),password=f.get('password');loading=true;err='';draw();
@@ -214,6 +241,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]
 try{
 const toproj=()=>go({s:'proj',p:v.p,view:v.view,m:v.m});
 if(['y','p','newp','set','export'].includes(a))go({s:a});
+else if(a=='conv'){$('#m [role=alert]').textContent='';$('#cv').textContent=t('wait');await convertAll()}
 else if(a=='dl'){$('#m [role=alert]').textContent='';exportExcel()}
 else if(a=='addbadge'){const name=$('#bn').value.trim();if(name&&!D.b.includes(name)){await q(db.from('badges').insert({name}));D.b.push(name);draw()}}
 else if(a=='delbadge'){if(b.dataset.ok){await q(db.from('badges').delete().eq('name',id));D.b=D.b.filter(x=>x!=id);draw()}else{b.dataset.ok=1;b.textContent=t('sure')}}
